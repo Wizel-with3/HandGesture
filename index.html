@@ -568,8 +568,11 @@ body.centered .info p{font-size:1.1rem;line-height:1.8}body.centered #labels{dis
 #guide[data-lang=my] .en,#guide[data-lang=en] .my{display:none}#guide p{margin:10px 0;padding:14px 18px;border-radius:8px;background:#0c1a2e;font:17px/2 sans-serif}#guide p b{display:block;color:var(--cyan)}#guide p span{display:block}#guide h3{margin:26px 0 6px;font-size:21px}#guide h2{display:none}
 body.planet #labels{display:block}body.planet .info{top:70px;bottom:80px;left:auto;right:12px;transform:none;width:min(340px,40vw);height:auto;font-size:1rem}body.planet #tabs{display:none}
 body.space #tabs{display:none}body.space .info{max-height:calc(100vh - 160px);overflow:auto}
+#lbox[data-lang=en] [lang=my],#lbox[data-lang=my] [lang=en]{display:none}
 </style>
-</head>
+<style>*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#gRing{position:fixed;left:0;top:0;width:58px;height:58px;margin:-29px;border-radius:50%;pointer-events:none;z-index:60;opacity:0;transition:opacity .2s;background:conic-gradient(#22d3ee calc(var(--p,0)*1turn),#22d3ee33 0);-webkit-mask:radial-gradient(circle,#0000 23px,#000 24px);mask:radial-gradient(circle,#0000 23px,#000 24px)}
+#gName{position:fixed;left:0;top:0;pointer-events:none;z-index:60;font:700 13px monospace;color:#cffafe;text-shadow:0 0 6px #000;opacity:0;transition:opacity .2s}</style></head>
 <body>
   <video id="webcam" playsinline muted autoplay></video>
   <canvas id="cameraCanvas"></canvas>
@@ -592,12 +595,13 @@ body.space #tabs{display:none}body.space .info{max-height:calc(100vh - 160px);ov
   </div>
 
   <canvas id="handCanvas"></canvas>
-  <section id="info" class="info" data-lang="both">
+  <section id="info" class="info" data-lang="my">
     <button class="mini-btn" data-set="en">EN</button> <button class="mini-btn" data-set="my">မြန်မာ</button> <button class="mini-btn" data-set="both">Both</button> <button class="mini-btn" data-set="close" aria-label="Close">×</button>
     <div id="choice"><button class="mini-btn" data-set="back">Back to origin</button> <button class="mini-btn" data-set="center">Move to center</button></div><h2 id="infoTitle"></h2><div id="tabs"><button class="mini-btn" data-set="t0">အသုံးဝင်ပုံ · Uses</button><button class="mini-btn" data-set="t1">ကောင်းကျိုး · Pros</button><button class="mini-btn" data-set="t2">ဆိုးကျိုး · Cons</button><button class="mini-btn" data-set="t3">မသုံးဝင်ပုံ · Not for</button><button class="mini-btn" data-set="t4">Spec</button></div><p id="infoEn" lang="en"></p><p id="infoMy" lang="my"></p>
   </section>
   <div id="tag"></div><div id="gazeDot"></div><div id="calDot"></div>
   <svg id="labels"></svg>
+<div id="lbox" data-lang="my" hidden style="position:fixed;left:12px;bottom:90px;z-index:46;width:min(360px,80vw);max-height:40vh;overflow:auto;padding:14px 16px;background:rgba(3,7,17,.92);border:1px solid #22d3ee;border-radius:12px;color:#e6faff;line-height:1.7"><div><button class="ctrl-btn" type="button" id="lb_en" onclick="this.closest('#lbox').dataset.lang='en'">EN</button> <button class="ctrl-btn" type="button" id="lb_my" onclick="this.closest('#lbox').dataset.lang='my'">မြန်မာ</button> <button class="ctrl-btn" type="button" id="lb_both" onclick="this.closest('#lbox').dataset.lang='both'">BOTH</button> </div><div id="lboxText"></div><button id="lboxClose" class="ctrl-btn" type="button">✕ ပိတ်မည်</button></div>
   <div id="uiLayer" class="ui-layer">
     <header class="top-bar">
       <div class="brand">
@@ -635,8 +639,8 @@ body.space #tabs{display:none}body.space .info{max-height:calc(100vh - 160px);ov
       </div>
 
       <div class="slider-group">
-        <div class="slider-head"><span>Realism</span><span id="realVal">0%</span></div>
-        <input id="realSlider" class="cad-slider" type="range" min="0" max="100" value="0" />
+        <div class="slider-head"><span>Realism</span><span id="realVal">50%</span></div>
+        <input id="realSlider" class="cad-slider" type="range" min="0" max="100" value="50" />
       </div>
 
     </aside>
@@ -670,10 +674,10 @@ body.space #tabs{display:none}body.space .info{max-height:calc(100vh - 160px);ov
 
     <footer class="bottom-bar">
       <div class="controls-group">
-        <button id="actionBtn" class="ctrl-btn active" type="button">Action</button>
-      <button id="freezeBtn" class="ctrl-btn" type="button">Freeze</button>
       <button id="startBtn" class="ctrl-btn primary" type="button">Camera ON</button>
         <button id="stopBtn" class="ctrl-btn" type="button" disabled>Camera OFF</button>
+        <button id="actionBtn" class="ctrl-btn active" type="button">Action</button>
+      <button id="freezeBtn" class="ctrl-btn" type="button">Freeze</button>
         <button id="toggleVideoBtn" class="ctrl-btn" type="button">Brighten Feed</button>
         <button id="eyeBtn" class="ctrl-btn" type="button">Eye Calibrate</button>
         <button id="resetHoloBtn" class="ctrl-btn" type="button">Reset 3D</button>
@@ -799,7 +803,7 @@ body.space #tabs{display:none}body.space .info{max-height:calc(100vh - 160px);ov
     camera.position.set(0, 0.25, 6.4);
 
     const renderer = new THREE.WebGLRenderer({ canvas: threeCanvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 1);
     renderer.localClippingEnabled = true;
@@ -1112,6 +1116,40 @@ Uranus:"Tilted magnetism|စောင်းသော သံလိုက်|About
 Neptune:"Methane clouds|မီသိန်းတိမ်|Bright high streaks.|အမြင့်ပိုင်း တောက်ပသော တိမ်တန်း။;Tilted magnetism|စောင်းသော သံလိုက်|About 47° and off-centre.|၄၇° ခန့်၊ ဗဟိုမှ သွေဖည်။;Size and orbit|အရွယ်နှင့် ပတ်လမ်း|49,244 km; 30 AU; 164.8 years.|၄၉,၂၄၄ km၊ 30 AU၊ ၁၆၄.၈ နှစ်။"
 };
 const RINGS = { Jupiter: [1.3, 1.45, .12], Saturn: [1.25, 2.2, .75], Uranus: [1.5, 1.9, .35], Neptune: [1.45, 1.85, .25] };
+const copyCanvas = (c) => { const d = document.createElement("canvas"); d.width = c.width; d.height = c.height; d.getContext("2d").drawImage(c, 0, 0); return d; };
+const realCache = {};
+// Detailed version of a surface: turbulence bends the flat shapes, then layered grain and soft polar shading are added
+function realCanvas(name, base) {
+  if (realCache[name]) return realCache[name];
+  const W = base.width, H = base.height, src = base.getContext("2d").getImageData(0, 0, W, H).data;
+  const out = copyCanvas(base), g = out.getContext("2d"), img = g.createImageData(W, H);
+  const hash = (x, y) => { const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const noise = (x, y, period) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const a = xi % period, b = (xi + 1) % period;
+    return (hash(a, yi) * (1 - u) + hash(b, yi) * u) * (1 - v) + (hash(a, yi + 1) * (1 - u) + hash(b, yi + 1) * u) * v;
+  };
+  const fbm = (x, y) => { let sum = 0, amp = .5; for (let p = 8; p <= 128; p *= 2) { sum += amp * noise(x / W * p, y / W * p, p); amp *= .55; } return sum - .5; };
+  const bend = /Jupiter|Saturn|Uranus|Neptune|Venus|Sun/.test(name) ? 60 : 22;
+  for (let y = 0; y < H; y++) {
+    const pole = 1 - .25 * Math.pow(Math.abs(y / H * 2 - 1), 3);
+    for (let x = 0; x < W; x++) {
+      const n = fbm(x, y), m = fbm(x, y + 977);
+      const sx = ((Math.round(x + m * bend * 2) % W) + W) % W, sy = Math.max(0, Math.min(H - 1, Math.round(y + n * bend)));
+      const from = (sy * W + sx) * 4, to = (y * W + x) * 4, light = (1 + n * .55 + (hash(x, y) - .5) * .08) * pole;
+      for (let k = 0; k < 3; k++) img.data[to + k] = src[from + k] * light;
+      img.data[to + 3] = src[from + 3];
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return (realCache[name] = out);
+}
+function mixTexture(t) {
+  const { name, base, view } = t.userData, g = view.getContext("2d");
+  g.globalAlpha = 1; g.drawImage(base, 0, 0);
+  if (real > 0) { g.globalAlpha = real; g.drawImage(realCanvas(name, base), 0, 0); g.globalAlpha = 1; }
+  t.needsUpdate = true;
+}
 function planetTexture(name) {
   const W = 1024, H = 512, c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d"); let n = name.length * 97 + name.charCodeAt(0);
@@ -1144,24 +1182,29 @@ function planetTexture(name) {
   if (name === "Saturn") { fill("#e2c992"); bands(["#ead6a6", "#cfae74", "#f3e6c2", "#d9bd86"], 2); }
   if (name === "Uranus") { fill("#9bdbe0"); g.globalAlpha = .25; bands(["#b9eaec", "#84c9d3"], 1); g.globalAlpha = 1; oval(W / 2, 0, W, 70, "#d4f3f2", .5); }
   if (name === "Neptune") { fill("#3566c8"); g.globalAlpha = .45; bands(["#4a80da", "#2a52ad", "#3b6fd0"], 4); g.globalAlpha = 1; oval(370, 300, 44, 22, "#173073"); for (let i = 0; i < 26; i++) oval(rnd() * W, 130 + rnd() * 250, 20 + rnd() * 40, 2 + rnd() * 3, "#dbeaff", .6); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; t.userData = { name, base: copyCanvas(c), view: c }; mixTexture(t); return t;
 }
+const MOONS = {"Earth": [["Moon", "လ", "3,474 km wide; orbits every 27.3 days.", "အချင်း ၃,၄၇၄ km၊ ၂၇.၃ ရက်တစ်ပတ်။", 0.14]], "Mars": [["Phobos", "ဖိုဘို့စ်", "About 22 km; orbits in under 8 hours.", "၂၂ km ခန့်၊ ၈ နာရီအတွင်း တစ်ပတ်။", 0.06], ["Deimos", "ဒီမို့စ်", "About 12 km; orbits in 30 hours.", "၁၂ km ခန့်၊ ၃၀ နာရီတစ်ပတ်။", 0.045]], "Jupiter": [["Io", "အိုင်အို", "Most volcanic world known.", "မီးတောင် အများဆုံး။", 0.08], ["Europa", "ယူရိုပါ", "Ice shell over a likely ocean.", "ရေခဲအောက် သမုဒ္ဒရာ ရှိနိုင်သည်။", 0.07], ["Ganymede", "ဂန်နီမိဒ်", "Largest moon in the solar system.", "အကြီးဆုံး လ။", 0.11], ["Callisto", "ကယ်လစ္စတို", "Heavily cratered ice and rock.", "ချိုင့်ခွက်များသော လ။", 0.1], ["Amalthea", "အမယ်လ်သီယာ", "Small reddish inner moon.", "နီညိုရောင် အတွင်းလငယ်။", 0.045], ["Himalia", "ဟီမာလီယာ", "Largest of the outer irregular moons.", "အပြင်ဘက် ပုံမမှန်လများတွင် အကြီးဆုံး။", 0.045]], "Saturn": [["Enceladus", "အန်ဆယ်လဒပ်စ်", "Sprays water plumes from its south pole.", "တောင်ဝင်ရိုးမှ ရေပန်းထွက်သည်။", 0.06], ["Rhea", "ရီယာ", "Icy, cratered, about 1,527 km.", "ရေခဲလ၊ ၁,၅၂၇ km ခန့်။", 0.07], ["Titan", "တိုင်တန်", "Thick haze and methane lakes.", "မြူထူထပ်ပြီး မီသိန်းအိုင်များ ရှိသည်။", 0.11], ["Iapetus", "အိုင်ယာပီတပ်စ်", "One side dark, one side bright.", "တစ်ဖက်မှောင်၊ တစ်ဖက်လင်း။", 0.07], ["Mimas", "မိုင်မတ်စ်", "About 396 km, with one giant crater.", "၃၉၆ km ခန့်၊ ချိုင့်ကြီးတစ်ခု ရှိသည်။", 0.045], ["Tethys", "တီသစ်", "Icy moon with a huge canyon.", "ချောက်ကြီးပါသော ရေခဲလ။", 0.045], ["Dione", "ဒိုင်အိုနီ", "Icy moon with bright cliffs.", "တောက်ပသော ရေခဲကမ်းပါးများ ရှိသည်။", 0.045], ["Hyperion", "ဟိုက်ပီးရီယွန်", "Sponge-like, tumbles chaotically.", "ရေမြှုပ်ပုံစံ၊ ပုံမမှန် လည်သည်။", 0.045], ["Phoebe", "ဖီဘီ", "Dark captured moon, orbits backwards.", "ဖမ်းယူခံ လမည်း၊ ပြောင်းပြန်ပတ်သည်။", 0.045]], "Uranus": [["Miranda", "မီရန်ဒါ", "Has giant cliffs.", "ကမ်းပါးကြီးများ ရှိသည်။", 0.05], ["Ariel", "အေရီယယ်", "Bright, with deep canyons.", "တောက်ပပြီး ချောက်နက်များ ရှိသည်။", 0.07], ["Umbriel", "အမ်ဘရီယယ်", "Darkest of the major moons.", "အဓိကလများတွင် အမှောင်ဆုံး။", 0.07], ["Titania", "တိုင်တေးနီးယား", "Largest moon of Uranus.", "ယူရေးနပ်စ်၏ အကြီးဆုံးလ။", 0.085], ["Oberon", "အိုဘီရွန်", "Old, cratered surface.", "ချိုင့်ဟောင်းများသော မျက်နှာပြင်။", 0.08], ["Puck", "ပပ်ခ်", "Small dark inner moon, about 162 km.", "၁၆၂ km ခန့် အတွင်းလငယ်။", 0.045]], "Neptune": [["Triton", "ထရိုက်တန်", "Orbits backwards; likely captured.", "ပြောင်းပြန်ပတ်သည်၊ ဖမ်းယူခံရဟန်ရှိသည်။", 0.11], ["Proteus", "ပရိုတီးယပ်စ်", "Dark, irregular, about 420 km.", "မညီညာသော လ၊ ၄၂၀ km ခန့်။", 0.055], ["Nereid", "နီရီးယစ်", "Very stretched orbit.", "အလွန်ဘဲဥပုံကျသော ပတ်လမ်း။", 0.045]]};
+const ABOUT = {"Sun": ["The only star in the solar system, holding about 99.8% of its mass. Hydrogen fuses into helium in the core, and that energy takes many thousands of years to reach the surface.", "နေအဖွဲ့အစည်း၏ တစ်ခုတည်းသော ကြယ်ဖြစ်ပြီး ဒြပ်ထု ၉၉.၈% ခန့် ရှိသည်။ အူတိုင်တွင် ဟိုက်ဒြိုဂျင်မှ ဟီလီယမ် ပေါင်းစပ်ပြီး ထွက်သောစွမ်းအင်သည် မျက်နှာပြင်ရောက်ရန် နှစ်ထောင်ပေါင်းများစွာ ကြာသည်။"], "Mercury": ["The smallest planet and closest to the Sun. It has almost no atmosphere, so days are scorching and nights freezing. Its iron core is unusually large. No moons.", "အငယ်ဆုံးနှင့် နေနှင့်အနီးဆုံး ဂြိုဟ်။ လေထုမရှိသလောက်ဖြစ်၍ နေ့ အလွန်ပူ၊ ည အလွန်အေးသည်။ သံအူတိုင် အလွန်ကြီးသည်။ လမရှိပါ။"], "Venus": ["Nearly Earth-sized, but a thick carbon dioxide atmosphere traps heat, making it the hottest planet. It spins backwards, and one spin takes longer than its year. No moons.", "ကမ္ဘာအရွယ်နီးပါးရှိသော်လည်း ထူထပ်သော ကာဗွန်ဒိုင်အောက်ဆိုက် လေထုကြောင့် အပူဆုံးဂြိုဟ် ဖြစ်သည်။ ပြောင်းပြန်လည်ပြီး တစ်ပတ်လည်ချိန်က တစ်နှစ်ထက် ကြာသည်။ လမရှိပါ။"], "Earth": ["The only world known to have life. Liquid water, a protective atmosphere and a magnetic field from the moving outer core help keep it habitable. One moon.", "သက်ရှိရှိကြောင်း သိရသော တစ်ခုတည်းသော ဂြိုဟ်။ ရေ၊ ကာကွယ်ပေးသော လေထုနှင့် အပြင်အူတိုင်မှ ဖြစ်သော သံလိုက်စက်ကွင်းကြောင့် နေထိုင်နိုင်သည်။ လ ၁ စင်း။"], "Mars": ["A cold desert world coloured by iron oxide. It has the tallest volcano in the solar system, Olympus Mons, and signs that water once flowed. Two small moons.", "သံချေးကြောင့် နီနေသော အေးခဲသည့် ကန္တာရဂြိုဟ်။ အမြင့်ဆုံးမီးတောင် အိုလံပတ်စ် ရှိပြီး ရေစီးခဲ့သော လက္ခဏာများ ရှိသည်။ လငယ် ၂ စင်း။"], "Jupiter": ["The largest planet, mostly hydrogen and helium. The Great Red Spot is a storm wider than Earth. It has more than 90 known moons; the major ones are shown here.", "အကြီးဆုံးဂြိုဟ်ဖြစ်ပြီး အများစု ဟိုက်ဒြိုဂျင်နှင့် ဟီလီယမ်။ အနီစက်ကြီးသည် ကမ္ဘာထက်ကျယ်သော မုန်တိုင်း ဖြစ်သည်။ လ ၉၀ ကျော်ရှိပြီး ထင်ရှားသည်များကို ပြထားသည်။"], "Saturn": ["A gas giant famous for bright rings of ice and rock. It is less dense than water. It has over 270 known moons; the notable ones are shown here.", "ရေခဲနှင့် ကျောက်ကွင်းများဖြင့် ထင်ရှားသော ဓာတ်ငွေ့ဂြိုဟ်ကြီး။ သိပ်သည်းဆ ရေထက်နည်းသည်။ လ ၂၇၀ ကျော်ရှိပြီး ထင်ရှားသည်များကို ပြထားသည်။"], "Uranus": ["An ice giant tipped about 98 degrees, so it rolls around the Sun on its side. It has faint rings and more than 25 known moons.", "၉၈ ဒီဂရီခန့် စောင်းနေသဖြင့် ဘေးတိုက်လှိမ့်ပတ်သော ရေခဲဂြိုဟ်ကြီး။ ကွင်းမှိန်များနှင့် လ ၂၅ စင်းကျော် ရှိသည်။"], "Neptune": ["The farthest planet, an ice giant with extremely fast winds. One orbit takes about 165 years. It has at least 16 known moons.", "အဝေးဆုံးဂြိုဟ်ဖြစ်ပြီး လေအလွန်ပြင်းသော ရေခဲဂြိုဟ်ကြီး။ နေကိုတစ်ပတ်ပတ်ရန် ၁၆၅ နှစ်ခန့်ကြာသည်။ လ အနည်းဆုံး ၁၆ စင်း ရှိသည်။"]};
+    const SMALL = {"Sun": [["Asteroid Belt", "ဂြိုဟ်သိမ်ခါးပတ်", "Rocky bodies between Mars and Jupiter.", "အင်္ဂါနှင့် ကြာသပတေးကြား။"], ["Kuiper Belt", "ကိုင်ပါခါးပတ်", "Icy bodies beyond Neptune.", "နက်ပကျွန်းအလွန် ရေခဲအစုများ။"], ["Dwarf planets", "ဂြိုဟ်ပုများ", "Ceres, Pluto, Haumea, Makemake and Eris are the five officially recognised.", "တရားဝင် ဂြိုဟ်ပု ၅ လုံးမှာ စီရီးစ်၊ ပလူတို၊ ဟော်မီယာ၊ မာကီမာကီ၊ အဲရစ် ဖြစ်သည်။"], ["Comets", "ကြယ်တံခွန်များ", "Icy bodies that grow tails near the Sun.", "နေနားရောက်လျှင် အမြီးထွက်သော ရေခဲအစုများ။"]], "Venus": [["Zoozve", "ဇူဇ်ဗီ", "Quasi-moon: orbits the Sun beside Venus.", "လအစစ်မဟုတ်၊ နေကို ယှဉ်ပတ်သည်။"]], "Earth": [["Cruithne", "ခရူအစ်နီ", "Co-orbital asteroid, not a true moon.", "ကမ္ဘာနှင့် ယှဉ်ပတ်သော ဂြိုဟ်သိမ်။"], ["Kamoʻoalewa", "ကာမိုအိုအာလေဝါ", "Small quasi-satellite.", "သေးငယ်သော ဂြိုဟ်ရံတုသဖွယ်။"]], "Mars": [["Eureka (Trojan)", "ယူရီကာ", "Asteroid sharing the orbit of Mars.", "အင်္ဂါပတ်လမ်းတူ ဂြိုဟ်သိမ်။"]], "Jupiter": [["Greek camp Trojans", "ထရိုဂျန် (ရှေ့)", "Asteroids about 60° ahead of Jupiter.", "ရှေ့ ၆၀° ခန့်ရှိ ဂြိုဟ်သိမ်များ။"], ["Trojan camp", "ထရိုဂျန် (နောက်)", "Asteroids about 60° behind Jupiter.", "နောက် ၆၀° ခန့်ရှိ ဂြိုဟ်သိမ်များ။"]], "Uranus": [["2011 QF99", "2011 QF99", "Temporary Trojan of Uranus.", "ယာယီ ထရိုဂျန် ဂြိုဟ်သိမ်။"]], "Neptune": [["Neptune Trojans", "နက်ပကျွန်း ထရိုဂျန်", "Bodies sharing the orbit of Neptune.", "ပတ်လမ်းတူ အစုများ။"]]};
 let planet = null;
 function buildPlanet(name) {
-  const [, , layers, text] = BODIES[name], group = new THREE.Group();
-  layers.forEach(([r, col], i) => {
+  const [, , layers, text] = BODIES[name], group = new THREE.Group(), cut = new THREE.Group();
+  const shells = [];
+layers.forEach(([r, col], i) => {
+const shell = new THREE.Group(); cut.add(shell); shells.push(shell);
     const inner = layers[i + 1]?.[0] || 0;
     const geo = new THREE.SphereGeometry(r, 96, 64, Math.PI / 2, Math.PI * 1.5);
     if (!i) for (let v = 0; v < geo.attributes.uv.count; v++) geo.attributes.uv.setX(v, .25 + geo.attributes.uv.getX(v) * .75);
-    group.add(new THREE.Mesh(geo, lit(i ? { color: col } : { map: planetTexture(name), color: 0xdddddd })));
-    for (const turn of [["rotateZ", Math.PI], ["rotateY", -Math.PI / 2]]) group.add(new THREE.Mesh(new THREE.RingGeometry(inner, r, 48, 1, -Math.PI / 2, Math.PI)[turn[0]](turn[1]), lit({ color: new THREE.Color(col).multiplyScalar(.8) })));
+    shell.add(new THREE.Mesh(geo, lit(i ? { color: col } : { map: planetTexture(name), color: 0xdddddd })));
+    for (const turn of [["rotateZ", Math.PI], ["rotateY", -Math.PI / 2]]) shell.add(new THREE.Mesh(new THREE.RingGeometry(inner, r, 48, 1, -Math.PI / 2, Math.PI)[turn[0]](turn[1]), lit({ color: new THREE.Color(col).multiplyScalar(.8) })));
   });
   const ring = RINGS[name];
   if (ring) for (let i = 0; i < 6; i++) {
     const w = (ring[1] - ring[0]) / 6, m = new THREE.Mesh(new THREE.RingGeometry(ring[0] + i * w, ring[0] + (i + .75) * w, 96), flat({ color: 0xcdbf9f, transparent: true, opacity: ring[2] * (i % 2 ? .6 : 1) }));
     m.rotation.x = name === "Uranus" ? .15 : Math.PI / 2 - .12; group.add(m);
   }
-  const items = `${text};${EXTRA[name]}`.split(";").map((t) => t.split("|"));
+  const items = `${text};${EXTRA[name]}`.split(/;(?! )/).map((t) => t.split("|"));
   const anchors = items.map((it, i) => {
     if (i < layers.length) { const r = (layers[i][0] + (layers[i + 1]?.[0] || 0)) / 2, t = 1.1 - i * .65; return new THREE.Vector3(-r * Math.cos(t), r * Math.sin(t), 0); }
     const k = i - layers.length, y = .85 - 1.7 * (k + .5) / (items.length - layers.length), r = Math.sqrt(1 - y * y), a = k * 2.4;
@@ -1170,29 +1213,42 @@ function buildPlanet(name) {
   });
     const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(-2, 2, 3);
   group.add(sun, new THREE.AmbientLight(0xffffff, 1.2));
-  group.add(new THREE.Mesh(new THREE.SphereGeometry(1.012, 24, 16, Math.PI / 2, Math.PI * 1.5), new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: .12 })));
+  cut.add(new THREE.Mesh(new THREE.SphereGeometry(1.012, 24, 16, Math.PI / 2, Math.PI * 1.5), new THREE.MeshBasicMaterial({ color: 0x22d3ee, wireframe: true, transparent: true, opacity: .12 })));
   group.add(new THREE.Mesh(new THREE.SphereGeometry(1.09, 48, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(layers[0][1]), side: THREE.BackSide, transparent: true, opacity: .16 })));
-  const moons = { Earth: 1, Mars: 2, Jupiter: 4, Saturn: 1, Uranus: 5, Neptune: 1 }[name] || 0;
-  for (let i = 0; i < moons; i++) {
-    const moon = new THREE.Mesh(new THREE.SphereGeometry(name === "Earth" ? .14 : .065, 24, 16), lit({ color: 0xc9c4bb })), d = 1.55 + i * .22;
-    moon.userData.tick = (m, t) => { const q = i * 1.9 + t * .5 / d; m.position.set(Math.cos(q) * d, Math.sin(q) * d * .22, Math.sin(q) * d); };
-    moon.userData.tick(moon, 0); group.add(moon);
-  }
-  return { group, items, anchors };
+      (MOONS[name] || []).forEach(([en, my, de, dm, size], i) => {
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(size, 24, 16), lit({ color: 0xc9c4bb })), d = (RINGS[name] ? RINGS[name][1] : 1.3) + .2 + i * .17;
+        moon.userData.tick = (m, t) => { const q = i * 1.9 + t * .5 / d; m.position.set(Math.cos(q) * d, Math.sin(q) * d * .22, Math.sin(q) * d); };
+        moon.userData.tick(moon, 0); group.add(moon);
+        items.push([en, my, de, dm]); anchors.push(moon.position);
+      });
+      (SMALL[name] || []).forEach((body, k) => {
+        const q = 2.6 - k * 1.45, c = new THREE.Vector3(Math.cos(q) * 2, -.55, Math.sin(q) * 2), pts = [];
+        for (let i = 0; i < 90; i++) pts.push(new THREE.Vector3().randomDirection().multiplyScalar(Math.random() * .28).add(c));
+        group.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), new THREE.PointsMaterial({ color: 0xb8a58a, size: .025 })));
+        items.push(body); anchors.push(c);
+      });
+  const whole = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), lit({ map: planetTexture(name), color: 0xffffff }));
+items.push([name, "အကြောင်း", ...ABOUT[name]]); anchors.push(new THREE.Vector3(0, 1.08, 0));
+const stars = Array.from({ length: 350 }, () => new THREE.Vector3().randomDirection().multiplyScalar(4 + Math.random() * 3));
+group.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(stars), new THREE.PointsMaterial({ color: 0xffffff, size: .015 })));
+cut.visible = false; group.add(cut, whole);
+return { group, items, anchors, cut, whole, shells, base: anchors.slice(0, shells.length).map((v) => v.clone()) };
 }
 const lit = (o) => new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, ...o });
 let shown = null;
 const flat = (o) => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, ...o });
-function openPlanet(name) {
+const isOrbit = (o) => o.geometry?.parameters?.tube === 0.004;
+    function openPlanet(name) {
   const body = BODIES[name]; if (!body) return false;
   closePlanet();
-  const { group, items, anchors } = buildPlanet(name);
+  const { group, items, anchors, cut, whole, shells, base } = buildPlanet(name);
+setExplodePercent(0); currentExplode = 0;
   scene.add(group);
-  planet = { name, group, items, anchors, start: targetPos.clone(), scale: targetScale };
+  planet = { name, group, items, anchors, cut, whole, shells, base, start: targetPos.clone(), scale: targetScale };
   currentAssembly.visible = false;
   document.body.classList.add("planet");
   setLimits(500, 1000, 500);
-  [["infoEn", 0, 2], ["infoMy", 1, 3]].forEach(([id, n, e]) => { document.getElementById(id).innerHTML = items.map((it) => `<b>${it[n]}</b><br>${it[e]}`).join("<br><br>"); });
+  [["infoEn", 0, 2], ["infoMy", 1, 3]].forEach(([id, n, e]) => { document.getElementById(id).innerHTML = `<p style="line-height:2">${[items.at(-1)[e], ...items.slice(0, -1).map((it) => `<b>${it[n]}</b> ${it[e]}`)].join(" ")}</p>`; });
   document.getElementById("infoTitle").textContent = name;
   return true;
 }
@@ -1201,6 +1257,7 @@ function closePlanet() {
   scene.remove(planet.group);
   planet.group.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
   const old = planet.scale; planet = null;
+setExplodePercent(0); document.getElementById("lbox").hidden = true;
   currentAssembly.visible = true;
   document.body.classList.remove("planet");
   setLimits(10, 500, old * 100);
@@ -1220,10 +1277,42 @@ function labelsFor(group, items, anchors) {
     const side = pts.filter((q, k) => pts.length && (q.x < cx) === isLeft), gap = Math.min(64, (window.innerHeight - 200) / Math.max(1, side.length));
     const tx = isLeft ? cx - reach : cx + reach, top = (1 - mid.y) * window.innerHeight / 2 - gap * (side.length - 1) / 2;
     return side.map((q, row) => {
-      const ty = top + row * gap, it = items[q.i], at = `x="${tx}" text-anchor="${isLeft ? "end" : "start"}" style="paint-order:stroke;stroke:#030711;stroke-width:4px"`;
+      const ty = top + row * gap, it = items[q.i], at = `data-item="${q.i}" pointer-events="auto" cursor="pointer" x="${tx}" text-anchor="${isLeft ? "end" : "start"}" style="paint-order:stroke;stroke:#030711;stroke-width:4px"`;
       return `<path d="M${q.x} ${q.y} L${tx + (isLeft ? 6 : -6)} ${ty}" stroke="#22d3ee" fill="none"/><circle cx="${q.x}" cy="${q.y}" r="4" fill="#fff"/><text ${at} y="${ty}" fill="#e6faff" font-size="14">${it[0]}</text><text ${at} y="${ty + 17}" fill="#7dd3fc" font-size="13">${it[1]}</text>`;
     }).join("");
   }).join("");
+}
+// each label sits beside its own anchor, so it moves and turns with the planet
+function planetLabels(group, items, anchors) {
+group.updateWorldMatrix(true, true);
+const W = window.innerWidth, H = window.innerHeight;
+const screen = (v) => { v.project(camera); return { x: (v.x + 1) * W / 2, y: (1 - v.y) * H / 2 }; };
+const centre = group.getWorldPosition(new THREE.Vector3()), size = group.getWorldScale(new THREE.Vector3()).x;
+const c = screen(centre.clone()), R = Math.abs(screen(centre.clone().add(new THREE.Vector3(size, 0, 0))).x - c.x);
+const pts = anchors.map((a, i) => ({ ...screen(group.localToWorld(a.clone())), i }));
+return [-1, 1].map((side) => {
+const list = pts.filter((q) => (q.x < c.x ? -1 : 1) === side).sort((a, b) => a.y - b.y);
+const gap = Math.min(46, (H - 120) / Math.max(1, list.length));
+list.forEach((q, k) => { q.ty = Math.max(q.y, k ? list[k - 1].ty + gap : 60); });
+for (let k = list.length - 1; k >= 0; k--) list[k].ty = Math.min(list[k].ty, k === list.length - 1 ? H - 60 : list[k + 1].ty - gap);
+return list.map((q) => {
+const tx = Math.hypot(q.x - c.x, q.y - c.y) > R * 1.15 ? q.x + side * 22 : c.x + side * (R * 1.15 + 14);
+const it = items[q.i], at = `data-item="${q.i}" pointer-events="auto" cursor="pointer" x="${tx}" text-anchor="${side < 0 ? "end" : "start"}" style="paint-order:stroke;stroke:#030711;stroke-width:4px"`;
+const w = Math.max(it[0].length * 8.2, it[1].length * 7.5) + 14;
+return `<path d="M${q.x} ${q.y} L${tx - side * 6} ${q.ty}" stroke="#22d3ee" fill="none" opacity=".7"/><rect data-item="${q.i}" pointer-events="auto" x="${side < 0 ? tx - w + 6 : tx - 6}" y="${q.ty - 16}" width="${w}" height="39" rx="7" fill="#030711" fill-opacity=".85" stroke="#22d3ee" stroke-opacity=".45"/><circle cx="${q.x}" cy="${q.y}" r="3" fill="#fff"/><text ${at} y="${q.ty}" fill="#ffffff" font-size="14" font-weight="600">${it[0]}</text><text ${at} y="${q.ty + 17}" fill="#a5e8ff" font-size="13">${it[1]}</text>`;
+}).join("");
+}).join("");
+}
+function explodeView(view) {
+const { group, items, anchors, cut, whole, shells, base } = view;
+const open = currentExplode > 0.05;
+cut.visible = open; whole.visible = !open;
+shells.forEach((shell, i) => {
+shell.position.set(-1, 0, 1).multiplyScalar(0.39 * currentExplode * i);
+anchors[i].copy(base[i]).add(shell.position);
+});
+if (!open) document.getElementById("lbox").hidden = true;
+return open ? planetLabels(group, items, anchors) : "";
 }
 function updatePlanet(held) {
   if (!planet) return "";
@@ -1234,7 +1323,7 @@ function updatePlanet(held) {
   if (!held) p.add(targetPos).sub(start);
   group.position.copy(p); group.scale.setScalar(targetScale / 5);
   group.quaternion.copy(holoGroup.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI / 4, 0)));
-  return labelsFor(group, items, anchors);
+  return explodeView(planet);
 }
 function buildStarkCgiPreset(presetId) {
       try { closeInfo(); } catch {}
@@ -1272,7 +1361,7 @@ function buildStarkCgiPreset(presetId) {
         const pts = Array.from({ length: 900 }, (_, i) => { const a = i * 2.4, q = d + ((i * 37) % 100) / 1000; return new THREE.Vector3(Math.cos(a) * q, ((i * 13) % 20 - 10) / 600, Math.sin(a) * q); });
         currentAssembly.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(pts), new THREE.PointsMaterial({ color: 0x9ca3af, size: .012 })));
       }
-      shown = null;
+      shown = null; document.getElementById("lbox").hidden = true;
       const solo = presetId.startsWith("holo_") ? presetId.slice(5) : null;
       if (solo) {
         currentAssembly.rotation.set(0, 0, 0);
@@ -1351,7 +1440,12 @@ function buildStarkCgiPreset(presetId) {
     let storeMinimized = false;
     let clapStandbyActive = false;
 
-    function setStoreMinimized(min) {
+    function showItem(i) {
+const it = (planet || shown)?.items[i]; if (!it) return;
+document.getElementById("lboxText").innerHTML = `<b lang="en">${it[0]}</b> <b lang="my">${it[1]}</b><p lang="en">${it[2]}</p><p lang="my">${it[3]}</p>`;
+document.getElementById("lbox").hidden = false;
+}
+function setStoreMinimized(min) {
       storeMinimized = min;
       keoStore.classList.toggle("minimized", min);
       jarvisOrb.classList.toggle("visible", min && !clapStandbyActive);
@@ -1420,7 +1514,7 @@ function buildStarkCgiPreset(presetId) {
     // Gesture Timers & State
     let lastExplodeTickMs = 0;
     let lastZoomTickMs = 0;
-    let cand = "", candT = 0, candSeen = 0, handsMs = 0, handAt = null, real = 0, zMin = 0.5, zMax = 3, lock = null, aim = null, carry = null, zoomPrevDist = null, zoomStart = null, zoomSeen = 0, pointMs = 0, sameMs = 0;
+    let cand = "", candT = 0, candSeen = 0, handsMs = 0, handAt = null, real = 0.5, zMin = 0.5, zMax = 3, lock = null, aim = null, carry = null, zoomPrevDist = null, zoomStart = null, zoomSeen = 0, pointMs = 0, sameMs = 0;
     let prevDragPt = null;
     let prevRotatePt = null;
     let prevTwoPalmDist = null;
@@ -1543,13 +1637,13 @@ oled|HDR, movies, fast motion|True black, instant response|Burn-in risk; pricey|
 sata|HDD upgrade, games, cheap OS drive|Silent, sturdy, compatible|About 550 MB/s limit|Raw 4K/8K editing|HDD အစားထိုး၊ OS/game|အသံမရှိ၊ ခံနိုင်၊ တွဲလွယ်|~550 MB/s ကန့်သတ်|4K/8K raw editing
 va|Dark-room films, single-player|High contrast, deep black|Smearing; narrow angles|Esports, color-critical work|အမှောင်ခန်း ရုပ်ရှင်၊ game|Contrast မြင့်၊ အနက်နက်|Smearing၊ ရှုထောင့်ကျဉ်း|Esports၊ အရောင်တိကျရသော အလုပ်
 wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through walls|Old devices, slow ISP plan|Device များ၊ Wi-Fi 7|မြန်၊ latency နည်း၊ တည်ငြိမ်|6 GHz နံရံဖောက် အားနည်း|Device ဟောင်း၊ net နှေး`.split("\n").map((l) => { const [k, ...v] = l.split("|"); return [k, v]; }));
-    let currentPreset = "cpu", tabNo = 0, specHtml = ["", ""], frozen = false, animT = 0, lastT = 0;
+    let fourLatch = false, currentPreset = "cpu", tabNo = 0, specHtml = ["", ""], frozen = false, animT = 0, lastT = 0;
     function showTab() {
       const body = document.getElementById("infoTitle").textContent, space = (currentPreset === "solar" || currentPreset.startsWith("holo_")) && !!BODIES[body];
       document.body.classList.toggle("space", space);
       if (space) {
-        const items = `${BODIES[body][3]};${EXTRA[body]}`.split(";").map((t) => t.split("|"));
-        [["infoEn", 0, 2], ["infoMy", 1, 3]].forEach(([id, n, e]) => { document.getElementById(id).innerHTML = items.map((it) => `<b>${it[n]}</b><br>${it[e]}`).join("<br><br>"); });
+        const items = `${BODIES[body][3]};${EXTRA[body]}`.split(/;(?! )/).map((t) => t.split("|"));
+        [["infoEn", 0, 2], ["infoMy", 1, 3]].forEach(([id, n, e]) => { document.getElementById(id).innerHTML = `<p style="line-height:2">${[items.at(-1)[e], ...items.slice(0, -1).map((it) => `<b>${it[n]}</b> ${it[e]}`)].join(" ")}</p>`; });
         return;
       }
       const d = PARTINFO[currentPreset];
@@ -1570,7 +1664,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
     }
     function pickPart(layer, name) {
       const t = INFO[name];
-      const text = (o, labels) => t ? labels.map((l, i) => `<b>${l}:</b> ${t[o + i]}`).join("<br>") : "";
+      const text = (o, labels) => t ? labels.map((l, i) => `<b>${l}:</b> ${t[o + i]}`).join(" ") : "";
       if (!picked) storeWasOpen = !storeMinimized;
       picked = layer; layer.pull = layer.pull || 0;
       document.getElementById("infoTitle").textContent = name;
@@ -1631,7 +1725,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
     }
 
     function drawHands(hands, green = 0, labels = []) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2), W = window.innerWidth, H = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25), W = window.innerWidth, H = window.innerHeight;
       if (handCanvas.width !== Math.round(W * dpr) || handCanvas.height !== Math.round(H * dpr)) {
         handCanvas.width = Math.round(W * dpr); handCanvas.height = Math.round(H * dpr);
       }
@@ -1672,7 +1766,9 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
       pinching = !fist && d3(w, 4, 8) < palm * (pinching ? 0.5 : 0.32);
       if (fist) return "fist";
       if (pinching) return "pinch";
-      if (ext.every(Boolean)) return Math.max(d3(w, 8, 12), d3(w, 12, 16), d3(w, 16, 20)) < palm * 0.38 ? "scroll" : "palm";
+      // four fingers up with the thumb tucked across the palm (a spread thumb is still "palm")
+if (ext.every(Boolean) && d3(w, 4, 9) < palm * 0.62) return "four";
+if (ext.every(Boolean)) return Math.max(d3(w, 8, 12), d3(w, 12, 16), d3(w, 16, 20)) < palm * 0.38 ? "scroll" : "palm";
       if (ext[0] && ext[1] && !ext[2] && !ext[3]) {
         const gap = d3(w, 8, 12) / palm;
         return gap > 0.42 ? "v" : gap < 0.32 ? "rotate" : "";
@@ -1772,7 +1868,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
       pickPointer.classList.add("visible");
       let hit = null;
       const top = document.elementFromPoint(x, y);
-      const el = top?.closest("button, input[type=range], .bp-card");
+      const el = top?.closest("button, input[type=range], .bp-card, [data-item]");
       if (hovered !== el) { hovered?.classList.remove("hover"); el?.classList.add("hover"); hovered = el || null; }
       if (el?.type === "range") {
         hit = { id: "range:" + el.id, ms: 700, live: () => {
@@ -1782,22 +1878,22 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
         } };
       } else if (el) {
         const card = el.classList.contains("bp-card");
-        hit = { id: "ui:" + (el.id || el.dataset.id || el.dataset.del || el.dataset.set), ms: card ? 3000 : 1500, eye: card, run: () => {
-          el.click();
+        hit = { id: "ui:" + (el.id || el.dataset.id || el.dataset.del || el.dataset.set || el.dataset.item), ms: card ? 3000 : 1500, eye: card, run: () => {
+          if (el.dataset.item !== undefined) showItem(+el.dataset.item); else el.click();
         } };
       } else if (!top?.closest("#guide, #info, aside, footer, header") && hologramVisible && !planet) {
         raycaster.setFromCamera(new THREE.Vector2((x / window.innerWidth) * 2 - 1, 1 - (y / window.innerHeight) * 2), camera);
         let mesh;
         for (const [dx, dy] of [[0,0],[26,0],[-26,0],[0,26],[0,-26],[18,18],[-18,18],[18,-18],[-18,-18]]) {
           raycaster.setFromCamera(new THREE.Vector2(((x + dx) / window.innerWidth) * 2 - 1, 1 - ((y + dy) / window.innerHeight) * 2), camera);
-          mesh = raycaster.intersectObjects(currentAssembly.children, true).find((h) => h.object.userData.partName && h.object.visible)?.object;
+          mesh = raycaster.intersectObjects(currentAssembly.children, true).find((h) => h.object.userData.partName && h.object.visible && !isOrbit(h.object))?.object;
           if (mesh) break;
         }
         if (mesh) {
           const name = mesh.userData.partName;
           const layer = activeLayers.find((l) => l.obj === mesh || l.obj === mesh.parent);
           const back = layer === picked;
-          hit = { id: "part:" + name, ms: 3000, eye: true, mat: mesh.material.uniforms ? mesh.material : null, run: () => back ? info.classList.add("ask") : pickPart(layer, name) };
+          hit = { id: "part:" + name, ms: 3000, eye: true, mat: mesh.material.uniforms ? mesh.material : null, run: () => { if (back) return info.classList.add("ask"); pickPart(layer, name); if (currentPreset === "solar") openPlanet(name); } };
         }
       }
       if (lock && Math.hypot(x - lock.x, y - lock.y) < (lock.hit.id.startsWith("part:") ? 70 : 30) && hit?.id !== lock.hit.id) hit = lock.hit;
@@ -1868,18 +1964,24 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
       } else prevTwoPalmDist = null;
       if (nowMs - zoomSeen >= 250) zoomStart = null;
 
-      // A new gesture must hold for 3 frames before it takes over
+      // A new gesture must hold for 350 ms (fist: 3 s) before it takes over
       const name = waiting ? "" : classify(worlds[0]);
       if (!waiting) {
         rawCount = name === rawName ? rawCount + 1 : 1; rawName = name;
         if (rawCount >= 3 && name && name !== gesture) {
           if (cand !== name) { cand = name; candT = nowMs; }
           candSeen = nowMs;
-          if (nowMs - candT >= (name === "fist" ? 3000 : 0)) { gesture = name; cand = ""; }
+          if (nowMs - candT >= (name === "fist" ? 1500 : name === "four" ? 1000 : 350)) { gesture = name; cand = ""; }
         } else if (name === gesture || nowMs - candSeen > 300) cand = "";
       }
       if (!gesture) return;
+      // freeze while the pose differs from the active gesture, so a transition never drives it
+      if (name !== gesture) { if (nowMs - okMs > 180) prevDragPt = prevRotatePt = scrollY = grab = null; return; }
+      okMs = nowMs;
+      // the leading hand changed: restart movement from the new hand to avoid a jump
+      if (grab && grab.key !== keys[0]) prevDragPt = prevRotatePt = scrollY = pinchStart = grab = null;
       if (gesture !== "v") vLatch = false;
+if (gesture !== "four") fourLatch = false;
       // two fingers: scroll the KEO list while it is open, rotate when it is closed
       const guideOpen = !document.getElementById("guide").hidden;
       const act = gesture === "rotate" && (!storeMinimized || guideOpen) ? "scroll" : gesture;
@@ -1897,10 +1999,22 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
         return;
       }
       if (clapStandbyActive) return;
+// four fingers held 1 s: switch Action on/off once per raise
+if (gesture === "four") {
+  idle();
+  if (!fourLatch) {
+    fourLatch = true;
+    document.getElementById(frozen ? "actionBtn" : "freezeBtn").click();
+    showBanner(frozen ? "ACTION OFF" : "ACTION ON");
+    playHudChime(720, 0.12);
+  }
+  return;
+}
       if (gesture !== "palm" && gesture !== "fist") { prevDragPt = null; grab = null; }
       if (gesture === "fist") {
         const fist = gesture === "fist";
         if (fist && (!carry || !carry.fist || nowMs - carry.t > 600)) {
+          vel.x = vel.y = vel.yaw = vel.pitch = 0;
           targetQuat.setFromEuler(new THREE.Euler(0.26, -0.32, 0));
           targetScale = planet ? zMin : 0.75; scaleVal.textContent = `${targetScale.toFixed(2)}×`;
           document.getElementById("zoomSlider").value = targetScale * 100;
@@ -1933,7 +2047,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
       } else if (act === "rotate") {
         isRotationVibrant = true;
         const pt = { x: 1 - hands[0][8].x, y: hands[0][8].y };
-        if (prevRotatePt) turn((pt.x - prevRotatePt.x) * 4.8, (pt.y - prevRotatePt.y) * 3.6);
+        if (prevRotatePt) { const yaw = (pt.x - prevRotatePt.x) * 4.8, pitch = (pt.y - prevRotatePt.y) * 3.6; turn(yaw, pitch); fling(0, 0, yaw, pitch, nowMs); }
         prevRotatePt = pt;
       } else if (gesture === "palm" || gesture === "fist") {
         const q = palmQuat(worlds[0]);
@@ -1941,6 +2055,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
           carry = null;
           const pt = toScreen(hands[0][9]), unit = 4.66 / window.innerHeight;
           if (prevDragPt) {
+              fling((pt.x - prevDragPt.x) * unit * 1.3, -(pt.y - prevDragPt.y) * unit * 1.3, 0, 0, nowMs);
             targetPos.x = Math.max(-3, Math.min(2.6, targetPos.x + (pt.x - prevDragPt.x) * unit * 1.3));
             targetPos.y = Math.max(-1.8, Math.min(1.8, targetPos.y - (pt.y - prevDragPt.y) * unit * 1.3));
           }
@@ -1950,6 +2065,35 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
         if (!grab || grab.key !== keys[0]) grab = { key: keys[0], inv: q.clone().invert(), base: targetQuat.clone() };
         else targetQuat.copy(q).multiply(grab.inv).multiply(grab.base);
       } else if (gesture === "point" && name === "point") point(hands[0][8], nowMs);
+    }
+
+    let okMs = 0, nextDet = 0, labelHtml = "", dt = 1 / 60;
+    const vel = { x: 0, y: 0, yaw: 0, pitch: 0, t: 0, last: 0 }, greyCol = new THREE.Color();
+    const ease = (a) => 1 - Math.pow(1 - a, dt * 60);
+    function fling(x, y, yaw, pitch, now) {
+      const g = Math.max(0.016, Math.min(0.2, (now - vel.last) / 1000));
+      Object.assign(vel, { x: x / g, y: y / g, yaw: yaw / g, pitch: pitch / g, t: now, last: now });
+    }
+    function coast(now) {
+      const idle = now - vel.t;
+      if (idle < 120 || idle > 900) return;
+      targetPos.x = Math.max(-3, Math.min(2.6, targetPos.x + vel.x * dt * 0.5));
+      targetPos.y = Math.max(-1.8, Math.min(1.8, targetPos.y + vel.y * dt * 0.5));
+      turn(vel.yaw * dt * 0.5, vel.pitch * dt * 0.5);
+      const d = Math.exp(-dt * 5); vel.x *= d; vel.y *= d; vel.yaw *= d; vel.pitch *= d;
+    }
+    const gRing = document.body.appendChild(document.createElement("div")), gName = document.body.appendChild(document.createElement("div"));
+    gRing.id = "gRing"; gName.id = "gName";
+    function gestureHud(now) {
+      const name = cand || gesture, on = isRunning && name && handAt && now - handAt.t < 250;
+      gRing.style.opacity = gName.style.opacity = on ? 1 : 0;
+      if (!on) return;
+      const need = cand === "fist" ? 1500 : cand === "four" ? 1000 : 350;
+      gRing.style.setProperty("--p", cand ? Math.min(1, (now - candT) / need) : 1);
+      gRing.style.transform = `translate(${handAt.x}px,${handAt.y}px)`;
+      gName.style.transform = `translate(${handAt.x + 36}px,${handAt.y - 8}px)`;
+      const label = ({ rotate: "ROTATE / SCROLL", v: "KEO", four: "ACTION", fist: "RESET + GRAB", palm: "MOVE", pinch: "EXPLODE", point: "SELECT", zoom: "ZOOM" })[name] || name.toUpperCase();
+      if (gName.textContent !== label) gName.textContent = label;
     }
 
     function turn(yaw, pitch) {
@@ -2021,6 +2165,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
       layer.obj.scale.setScalar(size);
     }
     const labelSvg = document.getElementById("labels");
+    let labelOut = "";
     function drawLabels() {
       let html = "";
       if (currentExplode > 0.2 && hologramVisible && !clapStandbyActive) {
@@ -2036,7 +2181,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
           html += `<path d="M${p.x} ${p.y}L${x + 140} ${last}H${x}" fill="none" stroke="#22d3ee"/><text x="${x}" y="${last - 4}">${p.n}</text>`;
         }
       }
-      labelSvg.innerHTML = html;
+      labelOut = html;
     }
 
     let bright = 0.5;
@@ -2050,15 +2195,16 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
       try { localStorage.setItem("keo_glow", brightSlider.value); } catch {}
     }
     brightSlider.addEventListener("input", () => setBrightness(brightSlider.value));
-    try { setBrightness(localStorage.getItem("keo_glow") ?? 50); } catch { setBrightness(50); }
+    setBrightness(50);
 
     function renderLoop() {
       const now = performance.now();
+      dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 1 / 60;
       if (!frozen) animT += lastT ? (now - lastT) / 1000 : 0;
       lastT = now;
       const tSec = animT;
 
-      if (isRunning && handLandmarker && videoEl.readyState >= 2 && videoEl.currentTime !== lastVideoTime) {
+      if (isRunning && handLandmarker && videoEl.readyState >= 2 && videoEl.currentTime !== lastVideoTime && now >= nextDet) {
         lastVideoTime = videoEl.currentTime;
 
         fpsFrames += 1;
@@ -2070,35 +2216,40 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
         const handRes = handLandmarker.detectForVideo(videoEl, now);
         processGestures(handRes, now);
         trackEyes(now);
+        nextDet = now + Math.min(90, (performance.now() - now) * 1.6);
       }
+      coast(now);
+      gestureHud(now);
 
       drawCameraClean();
 
       // Update CGI Hologram transforms & shader uniforms
-      holoGroup.position.lerp(targetPos, carry && now - carry.t < 300 ? 0.55 : 0.16);
-      const s = holoGroup.scale.x + (targetScale - holoGroup.scale.x) * 0.16;
+      holoGroup.position.lerp(targetPos, ease(carry && now - carry.t < 300 ? 0.3 : 0.16));
+      const s = holoGroup.scale.x + (targetScale - holoGroup.scale.x) * ease(0.16);
       holoGroup.scale.set(s, s, s);
-      holoGroup.quaternion.slerp(targetQuat, 0.2);
+      holoGroup.quaternion.slerp(targetQuat, ease(0.2));
 
-      currentExplode += (targetExplode - currentExplode) * 0.16;
+      currentExplode += (targetExplode - currentExplode) * ease(0.16);
       for (const layer of activeLayers) {
         layer.obj.position.copy(layer.basePos).addScaledVector(layer.explodeVec, currentExplode);
-        layer.pull = (layer.pull || 0) + ((layer === picked ? 1 : 0) - (layer.pull || 0)) * 0.12;
+        layer.pull = (layer.pull || 0) + ((layer === picked ? 1 : 0) - (layer.pull || 0)) * ease(0.12);
         layer.obj.scale.setScalar(1);
         if (layer.pull > 0.001) placeUnderBox(layer);
       }
       drawLabels();
       if (!planet && currentPreset === "solar" && currentExplode <= 0.2 && hologramVisible && !clapStandbyActive) {
-        labelSvg.innerHTML = activeLayers.filter((l) => l !== picked).map((l) => {
+        labelOut = activeLayers.filter((l) => l !== picked).map((l) => {
           const host = l.obj.children.find((c) => c.userData.tick) || l.obj.children[0];
           const v = host.getWorldPosition(new THREE.Vector3()).project(camera);
           return `<text x="${(v.x + 1) * window.innerWidth / 2 + 8}" y="${(1 - v.y) * window.innerHeight / 2 - 8}" fill="#e6faff" font-size="13">${l.obj.children[0].userData.partName}</text>`;
         }).join("");
       }
-      if (!planet && shown && hologramVisible && !clapStandbyActive) labelSvg.innerHTML = labelsFor(shown.group, shown.items, shown.anchors);
-      if (planet) labelSvg.innerHTML = updatePlanet(carry && now - carry.t < 300 ? carry : null);
+      if (!planet && shown && hologramVisible && !clapStandbyActive) labelOut = explodeView(shown);
+      if (planet) labelOut = updatePlanet(carry && now - carry.t < 300 ? carry : null);
 
-      vibrantMix += ((isRotationVibrant ? 1 : 0) - vibrantMix) * 0.15;
+      if (labelOut !== labelHtml) labelSvg.innerHTML = labelHtml = labelOut;
+
+      vibrantMix += ((isRotationVibrant ? 1 : 0) - vibrantMix) * ease(0.15);
       for (const mat of shaderMaterials) {
         mat.uniforms.uTime.value = tSec;
         mat.uniforms.uVibrant.value = mat === hoverMat ? 1 : vibrantMix;
@@ -2126,7 +2277,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
         const solid = Math.max(real, 1 - bright * 4);
         const base = mat.userData.base ??= mat.uniforms.uColor.value.clone();
         const grey = base.r * 0.3 + base.g * 0.55 + base.b * 0.15;
-        mat.uniforms.uColor.value.copy(base).lerp(new THREE.Color(grey, grey, grey * 1.04), real * 0.75);
+        mat.uniforms.uColor.value.copy(base).lerp(greyCol.setRGB(grey, grey, grey * 1.04), real * 0.75);
         mat.uniforms.uSolid.value = solid;
         mat.blending = solid > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending;
         mat.depthWrite = solid > 0.5;
@@ -2205,10 +2356,10 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
     window.addEventListener("click", (e) => {
       if (!e.isTrusted || planet || !hologramVisible || e.target.closest("button, input, #info, aside, footer, header, .bp-card, #welcome, #guide")) return;
       raycaster.setFromCamera(new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2), camera);
-      const mesh = raycaster.intersectObjects(currentAssembly.children, true).find((h) => h.object.userData.partName)?.object;
+      const mesh = raycaster.intersectObjects(currentAssembly.children, true).find((h) => h.object.userData.partName && !isOrbit(h.object))?.object;
       const layer = mesh && activeLayers.find((l) => l.obj === mesh || l.obj === mesh.parent);
       if (!layer?.obj.visible) return;
-      if (layer === picked) info.classList.add("ask"); else pickPart(layer, mesh.userData.partName);
+      if (layer === picked) info.classList.add("ask"); else { pickPart(layer, mesh.userData.partName); if (currentPreset === "solar") openPlanet(mesh.userData.partName); }
     });
     stopBtn.addEventListener("click", stopLab);
     errorClose.addEventListener("click", () => errorBar.classList.remove("visible"));
@@ -2222,6 +2373,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
     explodeSlider.addEventListener("input", () => setExplodePercent(Number(explodeSlider.value)));
     const realSlider = document.getElementById("realSlider");
     realSlider.addEventListener("input", () => { real = realSlider.value / 100; document.getElementById("realVal").textContent = `${realSlider.value}%`; });
+realSlider.addEventListener("input", () => { for (const g of [shown?.group, planet?.group]) g?.traverse((o) => { if (o.material?.map?.userData.base) mixTexture(o.material.map); }); });
     const rotateSlider = document.getElementById("rotateSlider"), zoomSlider = document.getElementById("zoomSlider"), zoomVal = document.getElementById("zoomVal");
     rotateSlider.addEventListener("input", () => {
       targetQuat.setFromEuler(new THREE.Euler(0.26, THREE.MathUtils.degToRad(+rotateSlider.value), 0));
@@ -2237,13 +2389,15 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
     });
     function showWelcome() {
       const w = document.createElement("div");
-      w.id = "welcome"; w.innerHTML = "<span>Hello Sir</span>";
+      setStoreMinimized(true); w.id = "welcome"; w.innerHTML = '<span style="text-align:center">Hello Sir<small style="display:block;font-size:.4em;margin-top:1em">Guide- လမ်းညွှန် ကိုအရင်ဆုံးဖတ်ပါ</small></span>';
       document.body.append(w);
       setTimeout(() => (w.firstChild.style.opacity = 1), 100);
       setTimeout(() => (w.style.opacity = 0), 2800);
       setTimeout(() => w.remove(), 5400);
     }
     resetHoloBtn.addEventListener("click", resetInspectionView);
+document.getElementById("labels").addEventListener("pointerdown", (e) => { const t = e.target.closest("[data-item]"); if (t) showItem(+t.dataset.item); });
+document.getElementById("lboxClose").addEventListener("click", () => { document.getElementById("lbox").hidden = true; });
     minimizeStoreBtn.addEventListener("click", () => setStoreMinimized(true));
     jarvisOrb.addEventListener("click", () => { setStoreMinimized(false); setHologramVisible(true); });
     toggleStoreBtn.addEventListener("click", () => setStoreMinimized(!storeMinimized));
@@ -2255,6 +2409,7 @@ wifi|Many devices, Wi-Fi 7 (MLO)|Fast, low latency, stable|6 GHz poor through wa
     resizeAll();
     loadBlueprints();
     loadBlueprint(blueprints[0]);
+setStoreMinimized(true);
     rafId = requestAnimationFrame(renderLoop);
   </script>
 </body>
